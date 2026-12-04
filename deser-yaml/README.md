@@ -70,14 +70,14 @@ The test data is vendored in `tests/data` and can be updated with
 `scripts/update-yaml-test-data.sh`.  Run the suite with:
 
 ```sh
-cargo test -p deser-yaml --test yaml_test_suite
+cargo test -p laputa-deser-yaml --test yaml_test_suite
 ```
 
 Pass test ids or parts of test descriptions to only run some tests and to
 see the details of failures, including known ones:
 
 ```sh
-cargo test -p deser-yaml --test yaml_test_suite -- 2G84 "spec example 2.4"
+cargo test -p laputa-deser-yaml --test yaml_test_suite -- 2G84 "spec example 2.4"
 ```
 
 Tests that are expected to fail are listed in
@@ -86,5 +86,5 @@ that is not listed there or if a listed test passes.  After fixing tests,
 update the list with:
 
 ```sh
-DESER_YAML_BLESS=1 cargo test -p deser-yaml --test yaml_test_suite
+DESER_YAML_BLESS=1 cargo test -p laputa-deser-yaml --test yaml_test_suite
 ```

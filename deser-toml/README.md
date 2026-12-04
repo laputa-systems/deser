@@ -67,14 +67,14 @@ The test data is vendored in `tests/data` and can be updated with
 `scripts/update-toml-test-data.sh`.  Run the suite with:
 
 ```sh
-cargo test -p deser-toml --test toml_test_suite
+cargo test -p laputa-deser-toml --test toml_test_suite
 ```
 
 Pass parts of test names to only run some tests and to see the details of
 failures, including known ones:
 
 ```sh
-cargo test -p deser-toml --test toml_test_suite -- \
+cargo test -p laputa-deser-toml --test toml_test_suite -- \
     valid/string invalid/table
 ```
 
@@ -85,5 +85,5 @@ that is not listed there or if a listed test passes.  After fixing tests,
 update the list with:
 
 ```sh
-DESER_TOML_BLESS=1 cargo test -p deser-toml --test toml_test_suite
+DESER_TOML_BLESS=1 cargo test -p laputa-deser-toml --test toml_test_suite
 ```

@@ -222,7 +222,7 @@ only improvements that survive repeated comparisons.
   incremental input and destruction of partially initialized values.
 * Run `cargo test --workspace --all-features`.  Include optimized float
   regression tests via
-  `cargo test -p deser --test integration --release test_de::test_float`.
+  `cargo test -p laputa-deser --test integration --release test_de::test_float`.
 
 ## Layout of Atoms and Events
 
@@ -260,7 +260,7 @@ an intermediate build; it's not understood why packing `Implicit` also
 fixed that.
 
 When changing `Atom`, `Event`, `Text`, `Bytes` or `ExtValue`, check the
-layout with `RUSTC_BOOTSTRAP=1 cargo rustc -p deser-core --lib --release
+layout with `RUSTC_BOOTSTRAP=1 cargo rustc -p laputa-deser-core --lib --release
 -- -Zprint-type-sizes` and compare `point-cloud`, `canada` and `features`
 in MessagePack and CBOR against a baseline binary.
 
