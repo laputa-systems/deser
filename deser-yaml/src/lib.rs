@@ -72,6 +72,8 @@
 //!
 //! Aliases are expanded: every alias produces the events of the node it
 //! refers to (see [`DeserializerConfig::set_alias_limit`]).
+//! Use [`events::Parser`] to inspect source positions and styles before
+//! alias expansion, merges and scalar type inference.
 //!
 //! # Serialization
 //!
@@ -190,6 +192,7 @@ mod copy;
 mod de;
 mod emit;
 mod event;
+pub mod events;
 mod parser;
 mod quote;
 mod resolve;

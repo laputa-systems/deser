@@ -2,6 +2,11 @@
 
 All notable changes to deser are documented here.
 
+## 0.10.4
+
+- Added `deser_yaml::events::Parser` to read positioned YAML events with
+  scalar and collection styles, tags, anchors and unexpanded aliases.
+
 ## 0.10.3
 
 - The `std` feature no longer turns on the `std` feature of the optional
