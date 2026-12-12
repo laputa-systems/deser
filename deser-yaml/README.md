@@ -43,6 +43,8 @@ assert_eq!((err.line(), err.column()), (Some(3), Some(13)));
 
 Features:
 
+* `deser_yaml::events::Parser` streams source positions, styles and node
+  properties before alias expansion and merge processing.
 * Anchors and aliases (with a limit against alias bombs), tags,
   `!!binary` bytes, `!!timestamp` date-times and multi-document streams.
 * Configurable output: indentation, quoting, flow or block collections

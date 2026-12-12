@@ -37,6 +37,7 @@ enum State {
 
 pub(crate) struct Parser<'a> {
     scanner: Scanner<'a>,
+    scalar_token_marks: bool,
     state: State,
     states: Vec<State>,
     /// The tag handles of the current document.
@@ -49,11 +50,19 @@ impl<'a> Parser<'a> {
     pub(crate) fn new(input: &'a str) -> Parser<'a> {
         Parser {
             scanner: Scanner::new(input),
+            scalar_token_marks: false,
             state: State::StreamStart,
             states: Vec::new(),
             tag_handles: Vec::new(),
             last_end: Mark::default(),
         }
+    }
+
+    pub(crate) fn for_events(input: &'a str, limits: deser_core::de::Limits) -> Self {
+        let mut parser = Self::new(input);
+        parser.scalar_token_marks = true;
+        parser.set_limits(limits);
+        parser
     }
 
     pub(crate) fn set_limits(&mut self, limits: deser_core::de::Limits) { self.scanner.set_limits(limits); }
@@ -368,7 +377,7 @@ impl<'a> Parser<'a> {
                             style,
                             value,
                         },
-                        start,
+                        if self.scalar_token_marks { token.start } else { start },
                         token.end,
                     );
                 }

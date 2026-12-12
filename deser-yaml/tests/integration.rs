@@ -4,6 +4,7 @@
 #[macro_use]
 mod common;
 mod test_de;
+mod test_events;
 #[cfg(feature = "io")]
 mod test_io;
 mod test_locations;

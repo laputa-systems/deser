@@ -2,7 +2,7 @@
 //!
 //! This is the output of the parser and corresponds to the serialization
 //! tree of the YAML specification (and the event stream of the YAML test
-//! suite).  It is internal: users only ever see deser events.
+//! suite).
 use std::borrow::Cow;
 
 /// A position in the input.
