@@ -6,11 +6,11 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8'
-        - 'laputa-systems/buildlib@v0.15.0'
+        - 'laputa-systems/buildlib@v0.16.1'
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.3.3'
-        - 'laputa-systems/buildlib@v0.15.0'
+        - 'laputa-systems/buildlib@v0.16.1'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -32,9 +32,9 @@ dependencies:
         commit: 'sha1-683b588c487a69d01f6c6ddf40f036ff682cc2c8'
         owner_id: 1940490
         repo_id: 260749683
-    'laputa-systems/buildlib@v0.15.0':
-        ref: 'v0.15.0'
-        commit: 'sha1-251b059ba139c87f4e0b7c41ada8b852d32357c4'
+    'laputa-systems/buildlib@v0.16.1':
+        ref: 'v0.16.1'
+        commit: 'sha1-c15befa75a744f5b6f6e3b48de2b0691a8894096'
         owner_id: 283495689
         repo_id: 1455604523
         uses:
