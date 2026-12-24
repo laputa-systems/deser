@@ -27,17 +27,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
-      - uses: laputa-systems/buildlib/setup@v0.16.1
+      - uses: laputa-systems/buildlib/setup@v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@v0.17.0
         with:
           target: native
       - name: Test
         run: make test
-      - uses: laputa-systems/buildlib/kache-save@v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -58,17 +58,17 @@ jobs:
         with:
           toolchain: stable
           targets: thumbv7em-none-eabihf, aarch64-unknown-none
-      - uses: laputa-systems/buildlib/setup@v0.16.1
+      - uses: laputa-systems/buildlib/setup@v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@v0.17.0
         with:
           target: no-std
       - name: Check
         run: make check-no-std
-      - uses: laputa-systems/buildlib/kache-save@v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
@@ -84,17 +84,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: "1.88"
-      - uses: laputa-systems/buildlib/setup@v0.16.1
+      - uses: laputa-systems/buildlib/setup@v0.17.0
         with:
           tools: kache
           lock: .github/tools.lock.json
       - id: repomod-kache
-        uses: laputa-systems/buildlib/kache-restore@v0.16.1
+        uses: laputa-systems/buildlib/kache-restore@v0.17.0
         with:
           target: msrv
       - name: Test
         run: make msrv
-      - uses: laputa-systems/buildlib/kache-save@v0.16.1
+      - uses: laputa-systems/buildlib/kache-save@v0.17.0
         with:
           key: ${{ steps.repomod-kache.outputs.key }}
           cache-hit: ${{ steps.repomod-kache.outputs.cache-hit }}
