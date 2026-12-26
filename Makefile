@@ -115,6 +115,7 @@ doc:
 RUFF_FILES := deser-template-json/generate.py fuzz/seed-corpus.py scripts/miri-slowest scripts/utility-runner scripts/pickle/generate.py scripts/pickle/cases.py scripts/pickle/check-serializer.py scripts/ini/capture-configparser.py scripts/ini/references/write.py scripts/ini/references/run-configparser.py scripts/ini/references/inputs.py examples/pickle/python/exchange.py examples/pickle/python/todo.py
 
 lint:
+	@rustup toolchain install > /dev/null 2>&1
 	@$(RUN) -j 5 \
 		"ruff" "if command -v uv >/dev/null 2>&1; then uv run --with ruff ruff check $(RUFF_FILES); else ruff check $(RUFF_FILES); fi" \
 		"check" "CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets --all-features" \
