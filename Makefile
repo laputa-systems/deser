@@ -115,12 +115,11 @@ doc:
 RUFF_FILES := deser-template-json/generate.py fuzz/seed-corpus.py scripts/miri-slowest scripts/utility-runner scripts/pickle/generate.py scripts/pickle/cases.py scripts/pickle/check-serializer.py scripts/ini/capture-configparser.py scripts/ini/references/write.py scripts/ini/references/run-configparser.py scripts/ini/references/inputs.py examples/pickle/python/exchange.py examples/pickle/python/todo.py
 
 lint:
-	@rustup component add clippy > /dev/null 2>&1
 	@$(RUN) -j 5 \
 		"ruff" "if command -v uv >/dev/null 2>&1; then uv run --with ruff ruff check $(RUFF_FILES); else ruff check $(RUFF_FILES); fi" \
-		"clippy" "cargo clippy --workspace --all-targets --all-features -- -D warnings" \
-		"clippy:benchmark" "cd benchmark && RUSTC_BOOTSTRAP=1 cargo clippy --all-targets --all-features -- -D warnings" \
-		$(foreach ws,$(EXTRA_WORKSPACES),"clippy:$(notdir $(ws))" "cd $(ws) && cargo clippy --all-targets -- -D warnings")
+		"check" "CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets --all-features" \
+		"check:benchmark" "cd benchmark && RUSTC_BOOTSTRAP=1 CARGO_BUILD_WARNINGS=deny cargo check --all-targets --all-features" \
+		$(foreach ws,$(EXTRA_WORKSPACES),"check:$(notdir $(ws))" "cd $(ws) && CARGO_BUILD_WARNINGS=deny cargo check --all-targets")
 
 # regenerates the parsers of deser-json, deser-jsonc, deser-json5 and
 # deser-hj from
