@@ -7,6 +7,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31'
         - 'laputa-systems/buildlib@v0.17.0'
+    '.github/workflows/fleet-policy.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.2'
