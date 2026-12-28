@@ -12,6 +12,10 @@
 # * Benchmarks never run in parallel with anything as that would skew the
 #   numbers.
 RUN := ./scripts/utility-runner
+
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
 comma := ,
 empty :=
 space := $(empty) $(empty)
@@ -74,8 +78,8 @@ all: test
 test:
 	@rustup show active-toolchain >/dev/null 2>&1 || true
 	@$(RUN) -j 2 \
-		"test" "cargo test --workspace --all-features --tests" \
-		"doctest" "cargo test --workspace --all-features --doc"
+		"test" "$(CARGO) test --workspace --all-features --tests" \
+		"doctest" "$(CARGO) test --workspace --all-features --doc"
 
 miri-test:
 	@$(RUN) "miri:setup" "cargo +nightly miri setup"
@@ -93,16 +97,16 @@ miri-test-full:
 	@$(MAKE) --no-print-directory miri-test MIRI_TEST_ARGS=--include-ignored
 
 check:
-	@$(RUN) "check" "cargo check --workspace --all-targets --all-features"
-	@$(RUN) "check:no-default-features" "cargo check -p laputa-deser -p laputa-deser-core -p laputa-deser-json -p deser-jsonc -p deser-json5 -p deser-hj -p laputa-deser-cbor -p deser-msgpack -p laputa-deser-yaml -p laputa-deser-toml -p laputa-deser-ini -p deser-urlencoded -p laputa-deser-csv -p deser-php -p deser-pickle -p deser-plist -p deser-xml --all-targets --no-default-features"
+	@$(RUN) "check" "$(CARGO) check --workspace --all-targets --all-features"
+	@$(RUN) "check:no-default-features" "$(CARGO) check -p laputa-deser -p laputa-deser-core -p laputa-deser-json -p deser-jsonc -p deser-json5 -p deser-hj -p laputa-deser-cbor -p deser-msgpack -p laputa-deser-yaml -p laputa-deser-toml -p laputa-deser-ini -p deser-urlencoded -p laputa-deser-csv -p deser-php -p deser-pickle -p deser-plist -p deser-xml --all-targets --no-default-features"
 
 # builds without the standard library for a target that does not have one
 check-no-std:
 	@$(RUN) "check-no-std:setup" "rustup target add $(NO_STD_TARGET) $(NO_STD_TARGET_64)"
 	@$(RUN) \
-		"check-no-std" "cargo build --target $(NO_STD_TARGET) --no-default-features --lib $(foreach crate,$(NO_STD_CRATES),-p $(crate))" \
-		"check-no-std:features" "cargo build --target $(NO_STD_TARGET) --no-default-features --lib -p laputa-deser-core $(foreach crate,$(NO_STD_SPEEDUPS),-p $(crate)) --features laputa-deser-core/$(subst $(comma),$(comma)laputa-deser-core/,$(NO_STD_FEATURES)),$(NO_STD_SPEEDUPS_FEATURES)" \
-		"check-no-std:64" "cargo build --target $(NO_STD_TARGET_64) --no-default-features --lib -p laputa-deser-core $(foreach crate,$(NO_STD_SPEEDUPS),-p $(crate)) --features laputa-deser-core/derive,$(NO_STD_SPEEDUPS_FEATURES)"
+		"check-no-std" "$(CARGO) build --target $(NO_STD_TARGET) --no-default-features --lib $(foreach crate,$(NO_STD_CRATES),-p $(crate))" \
+		"check-no-std:features" "$(CARGO) build --target $(NO_STD_TARGET) --no-default-features --lib -p laputa-deser-core $(foreach crate,$(NO_STD_SPEEDUPS),-p $(crate)) --features laputa-deser-core/$(subst $(comma),$(comma)laputa-deser-core/,$(NO_STD_FEATURES)),$(NO_STD_SPEEDUPS_FEATURES)" \
+		"check-no-std:64" "$(CARGO) build --target $(NO_STD_TARGET_64) --no-default-features --lib -p laputa-deser-core $(foreach crate,$(NO_STD_SPEEDUPS),-p $(crate)) --features laputa-deser-core/derive,$(NO_STD_SPEEDUPS_FEATURES)"
 
 # uses its own target directory so it does not invalidate the regular builds
 msrv:
@@ -118,9 +122,9 @@ lint:
 	@rustup toolchain install > /dev/null 2>&1
 	@$(RUN) -j 5 \
 		"ruff" "if command -v uv >/dev/null 2>&1; then uv run --with ruff ruff check $(RUFF_FILES); else ruff check $(RUFF_FILES); fi" \
-		"check" "CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets --all-features" \
-		"check:benchmark" "cd benchmark && RUSTC_BOOTSTRAP=1 CARGO_BUILD_WARNINGS=deny cargo check --all-targets --all-features" \
-		$(foreach ws,$(EXTRA_WORKSPACES),"check:$(notdir $(ws))" "cd $(ws) && CARGO_BUILD_WARNINGS=deny cargo check --all-targets")
+		"check" "CARGO_BUILD_WARNINGS=deny $(CARGO) check --workspace --all-targets --all-features" \
+		"check:benchmark" "cd benchmark && RUSTC_BOOTSTRAP=1 CARGO_BUILD_WARNINGS=deny $(CARGO) check --all-targets --all-features" \
+		$(foreach ws,$(EXTRA_WORKSPACES),"check:$(notdir $(ws))" "cd $(ws) && CARGO_BUILD_WARNINGS=deny $(CARGO) check --all-targets")
 
 # regenerates the parsers of deser-json, deser-jsonc, deser-json5 and
 # deser-hj from
