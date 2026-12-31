@@ -45,18 +45,25 @@ static FORMAT: RawFormatInfo = {
     info
 };
 
+
+
+
+
+
 /// Skips a raw value while validating it (see `parser::raw_value`).
 ///
 /// The parser gets it from the description of the format, so that only
 /// programs with raw values of the dialect contain it.
-pub(crate) struct Scanner(pub(crate) ScanFn);
+pub(crate) enum Scanner {
+    Raw(ScanFn),
+}
 
 /// Skips a value at the cursor (see `parser::skip_raw`).
 type ScanFn =
     for<'i> fn(&mut Cursor<'i>, &mut Vec<u8>, bool, usize, &mut State) -> Result<bool, Error>;
 
 /// The scanner of the raw values of this dialect.
-static SCANNER: Scanner = Scanner(crate::parser::skip_raw);
+static SCANNER: Scanner = Scanner::Raw(crate::parser::skip_raw);
 
 impl RawFormat for Dialect {
     #[inline(always)]

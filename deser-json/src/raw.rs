@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 use core::str;
 
 use deser_core::de::{self, DeserializeDriver};
+use deser_core::de::{Deserialize, Sink, SinkHandle};
 use deser_core::ext::{Raw, RawFormat, RawFormatId, RawFormatInfo, TextRawFormat};
 use deser_core::ser::SerializeRef;
 use deser_core::{Atom, Error, State, Text};
@@ -49,18 +50,71 @@ static FORMAT: RawFormatInfo = {
     info
 };
 
+static IGNORED_FORMAT: RawFormatInfo = {
+    let mut info = RawFormatInfo::new(&ID, replay, encode, fallback);
+    info.set_data(&IGNORED_SCANNER);
+    info
+};
+
+static IGNORED_SCANNER: Scanner = Scanner::Ignored;
+
+/// A JSON value that is checked and discarded without decoding its strings or numbers.
+///
+/// The JSON syntax and configured resource limits still apply. Bytes inside
+/// discarded strings need not be UTF-8; selected keys and values remain strict.
+/// Driver layers observe container events, byte atoms for strings and null
+/// placeholders for other atoms inside discarded values.
+/// Stream deserializers buffer a discarded value until it is complete.
+#[derive(Debug, Clone, Copy)]
+pub struct IgnoredJson;
+
+impl IgnoredJson {
+    /// Requests that a custom sink discard the next JSON value.
+    ///
+    /// Return the result from the event that precedes the value, then provide
+    /// an ignoring sink for its events. Other formats decode the value normally.
+    ///
+    /// # Errors
+    ///
+    /// The driver uses the returned error as a request to the JSON parser; the
+    /// caller must return it unchanged so the parser can handle it.
+    pub fn request(state: &mut State) -> Result<(), Error> {
+        state.__private_request_raw(&IGNORED_FORMAT)
+    }
+}
+
+impl<'de> Deserialize<'de> for IgnoredJson {
+    fn deserialize_into<'out>(out: &'out mut Option<Self>, state: &mut State) -> SinkHandle<'out, 'de> {
+        struct IgnoredSink<'a>(&'a mut Option<IgnoredJson>);
+        impl<'de> Sink<'de> for IgnoredSink<'_> {
+            fn atom(&mut self, _: Atom, _: &mut State) -> Result<(), Error> { Ok(()) }
+            fn map(&mut self, _: &mut State) -> Result<(), Error> { Ok(()) }
+            fn seq(&mut self, _: &mut State) -> Result<(), Error> { Ok(()) }
+            fn finish(&mut self, _: &mut State) -> Result<(), Error> { *self.0 = Some(IgnoredJson); Ok(()) }
+        }
+        SinkHandle::arena(IgnoredSink(out), state)
+    }
+
+    fn expecting() -> alloc::borrow::Cow<'static, str> { "any value".into() }
+
+    fn __private_raw() -> Option<&'static RawFormatInfo> { Some(&IGNORED_FORMAT) }
+}
+
 /// Skips a raw value while validating it (see `parser::raw_value`).
 ///
 /// The parser gets it from the description of the format, so that only
 /// programs with raw values of the dialect contain it.
-pub(crate) struct Scanner(pub(crate) ScanFn);
+pub(crate) enum Scanner {
+    Raw(ScanFn),
+    Ignored,
+}
 
 /// Skips a value at the cursor (see `parser::skip_raw`).
 type ScanFn =
     for<'i> fn(&mut Cursor<'i>, &mut Vec<u8>, bool, usize, &mut State) -> Result<bool, Error>;
 
 /// The scanner of the raw values of this dialect.
-static SCANNER: Scanner = Scanner(crate::parser::skip_raw);
+static SCANNER: Scanner = Scanner::Raw(crate::parser::skip_raw);
 
 impl RawFormat for Dialect {
     #[inline(always)]
