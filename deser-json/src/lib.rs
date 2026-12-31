@@ -216,7 +216,7 @@ mod trailing;
 pub use self::de::{
     Deserializer, DeserializerConfig, DeserializerConfigBuilder, Iter, from_slice, from_str,
 };
-pub use self::raw::{Json, RawJson};
+pub use self::raw::{IgnoredJson, Json, RawJson};
 #[cfg(feature = "io")]
 pub use self::ser::to_writer;
 pub use self::ser::{

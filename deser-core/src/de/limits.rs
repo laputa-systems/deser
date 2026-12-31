@@ -198,6 +198,15 @@ pub struct RawLimits {
 }
 
 impl RawLimits {
+    /// Creates a preliminary checker at the current nesting depth.
+    ///
+    /// This starts a new event count and does not account for earlier values;
+    /// the driver must still enforce the cumulative limits.
+    #[doc(hidden)]
+    pub fn preflight(limits: Limits, depth: usize) -> Self {
+        Self::new(limits, 0, depth)
+    }
+
     pub(crate) fn new(limits: Limits, events: usize, depth: usize) -> Self {
         Self {
             limits,

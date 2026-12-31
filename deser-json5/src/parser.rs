@@ -32,6 +32,11 @@ pub(crate) enum Str<'a, 'b> {
     Scratch(&'b str),
 }
 
+enum StringBytes<'a, 'b> {
+    Borrowed(&'a [u8]),
+    Scratch(&'b [u8]),
+}
+
 pub(crate) enum Number<'a> {
     I64(i64),
     /// An integer that does not fit into 64 bits but into 128 bits.  This
@@ -806,7 +811,7 @@ fn raw_value<'i, O: Out<'i>>(
         .and_then(|data| data.downcast_ref::<crate::raw::Scanner>())
         .filter(|_| core::ptr::eq(format.id(), &crate::raw::ID))
     {
-        Some(scanner) => (scanner.0)(cur, scratch, eof, base, out.state_mut()),
+        Some(crate::raw::Scanner::Raw(scan)) => scan(cur, scratch, eof, base, out.state_mut()),
         None => Err(Error::new(
             ErrorKind::InvalidState,
             "raw value of an unknown format requested",
@@ -1051,25 +1056,18 @@ impl<'a> Cursor<'a> {
         start: usize,
         resume: Option<PartialString>,
     ) -> Result<Str<'a, 'b>, Error> {
-        let validate_utf8 = self.validate_utf8;
-        fn result(validate_utf8: bool, bytes: &[u8]) -> Result<&str, Error> {
-            // Strings in byte slices are validated here.  Bytes outside of
-            // strings are only accepted if they are ASCII so this validates
-            // the entire input.  The decoded escapes are valid UTF-8 and
-            // cannot complete an invalid sequence before them as they never
-            // start with a continuation byte (JSON5 rejects escaped
-            // continuation bytes), so validating the unescaped string is
-            // equivalent to validating the raw one.
-            if validate_utf8 && !is_ascii(bytes) && !validate_utf8_slice(bytes) {
-                return Err(Error::new(ErrorKind::Syntax, "invalid utf-8 in string"));
-            }
-            // SAFETY: the input is valid UTF-8 as it comes from a `&str` or
-            // was validated above.  The borrowed slices start and end at
-            // ASCII characters (quotes and backslashes) so they are valid
-            // UTF-8 too.  The \u-escapes are validated when they are decoded
-            // into the buffer.
-            Ok(unsafe { str::from_utf8_unchecked(bytes) })
-        }
+        match self.parse_string_bytes(buffer, start, resume)? {
+            StringBytes::Borrowed(bytes) => str::from_utf8(bytes).map(Str::Borrowed),
+            StringBytes::Scratch(bytes) => str::from_utf8(bytes).map(Str::Scratch),
+        }.map_err(|_| Error::new(ErrorKind::Syntax, "invalid utf-8 in string"))
+    }
+
+    fn parse_string_bytes<'b>(
+        &mut self,
+        buffer: &'b mut Vec<u8>,
+        start: usize,
+        resume: Option<PartialString>,
+    ) -> Result<StringBytes<'a, 'b>, Error> {
 
         // Index of the first byte not yet copied into the scratch space.
         let mut copied = match resume {
@@ -1109,11 +1107,11 @@ impl<'a> Cursor<'a> {
                         let input = self.input;
                         let borrowed = &input[copied..self.pos];
                         self.pos += 1;
-                        return result(validate_utf8, borrowed).map(Str::Borrowed);
+                        return Ok(StringBytes::Borrowed(borrowed));
                     } else {
                         extend(buffer, &self.input[copied..self.pos]);
                         self.pos += 1;
-                        return result(validate_utf8, buffer).map(Str::Scratch);
+                        return Ok(StringBytes::Scratch(buffer));
                     }
                 }
                 b'\\' => {
