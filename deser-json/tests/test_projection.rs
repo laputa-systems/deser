@@ -98,6 +98,20 @@ fn byte_projection_recovers_between_json_lines() {
 }
 
 #[test]
+fn ignored_json_never_requests_another_formats_scanner() {
+    use deser::de::DeserializeDriver;
+    use deser::ext::RawFormatId;
+
+    static OTHER: RawFormatId = RawFormatId::new("other", true);
+    let mut result = None::<IgnoredJson>;
+    let mut driver = DeserializeDriver::new(&mut result);
+    let state = driver.state_mut();
+    assert!(state.declare_raw_format(&OTHER).is_none());
+    assert!(IgnoredJson::request(state).is_ok());
+    assert!(state.declare_raw_format(&OTHER).is_none());
+}
+
+#[test]
 fn byte_projection_can_be_requested_by_a_dynamic_sink() {
     use deser::de::{DeserializeDriver, Sink, SinkHandle};
     use deser::{Atom, Error, State};
