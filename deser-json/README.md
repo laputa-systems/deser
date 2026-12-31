@@ -4,6 +4,12 @@
 [deser](https://github.com/mitsuhiko/deser).  Use it to read and write JSON
 for any type that implements deser's `Serialize` and `Deserialize`.
 
+Use `IgnoredJson` as a field type when a projection must discard a value
+without converting its numbers or decoding its string bytes. The JSON
+grammar, escapes and resource limits still apply. Selected fields and
+`RawJson` retain strict decoding. A stream reader buffers one discarded
+value. Driver layers see placeholder atoms inside it.
+
 ```rust
 use deser::{Deserialize, Serialize};
 

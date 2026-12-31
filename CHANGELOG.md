@@ -4,6 +4,10 @@ All notable changes to deser are documented here.
 
 ## 0.10.4
 
+- Added `deser_json::IgnoredJson` for discarding values without converting
+  numbers or requiring UTF-8 inside their strings. The JSON decoder uses
+  the new core limit preflight before emitting the discarded subtree.
+
 - Added `deser_yaml::events::Parser` to read positioned YAML events with
   scalar and collection styles, tags, anchors and unexpanded aliases.
 
